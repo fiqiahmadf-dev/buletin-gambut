@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buletin Risiko Gambut Sabangau</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+  <label>Edisi <select id="week"></select></label>
+  <button id="print">Cetak atau simpan PDF</button>
+  <button id="export">Unduh hasil CSV</button>
+  <label>Unggah CSV <input id="upload" type="file" accept=".csv"></label>
+</nav>
+<main>
+<header><h1>Buletin Risiko Kebakaran Gambut</h1><p>Sabangau, Kalimantan Tengah. Laporan mingguan untuk pimpinan dan instansi.</p></header>
+<section id="status" class="status" aria-live="polite"></section>
+<p id="summary"></p>
+
+<h2>Kondisi harian</h2>
+<div class="scroll"><table><thead><tr><th>Hari</th><th>Muka air (m)</th><th>Kelembapan (%)</th><th>Hujan</th><th>Suhu (°C)</th><th>Risiko</th></tr></thead><tbody id="daily"></tbody></table></div>
+<p class="note">* nilai hasil interpolasi linier karena data sensor hilang.</p>
+
+<h2>Proyeksi 4 hari setelah edisi ini</h2>
+<table><thead><tr><th>Langkah</th><th>Muka air (m)</th><th>Risiko</th></tr></thead><tbody id="forecast"></tbody></table>
+<p class="note">Regresi linier atas 7 hari terakhir. Dipilih karena sederhana, mudah dijelaskan, dan mengikuti arah perubahan terbaru. Kelembapan dan hujan dianggap tetap.</p>
+
+<h2>Aturan klasifikasi risiko</h2>
+<table><thead><tr><th>Kelas</th><th>Syarat</th><th>Tindakan</th></tr></thead><tbody>
+<tr><th>Rendah</th><td>Muka air ≥ −0,4 m</td><td>Pantau rutin, cek sekat kanal.</td></tr>
+<tr><th>Sedang</th><td>−0,7 m ≤ muka air &lt; −0,4 m</td><td>Cek sekat kanal, mulai pembasahan, tambah patroli.</td></tr>
+<tr><th>Tinggi</th><td>Muka air &lt; −0,7 m</td><td>Patroli harian, siapkan pompa, larang aktivitas berapi.</td></tr>
+<tr><th>Ekstrem</th><td>Muka air &lt; −0,7 m, kelembapan &lt; 40%, dan total hujan 7 hari &lt; 0,1</td><td>Siagakan regu pemadam, basahi segera, hubungi BPBD.</td></tr>
+</tbody></table>
+
+<h2>Data dan imputasi</h2>
+<label class="noprint">Variabel <select id="variable"></select></label>
+<svg id="chart" viewBox="0 0 720 260" role="img" aria-label="Grafik deret waktu"></svg>
+<p class="note">Garis biru: data asli. Garis vertikal merah: data hilang. Lingkaran: interpolasi linier. Kotak: rata-rata bergerak. Garis putus-putus pada muka air: ambang −0,4 m.</p>
+
+<h2>Evaluasi imputasi</h2>
+<div class="scroll"><table><thead><tr><th>Variabel</th><th>Metode</th><th>RMSE</th><th>MAPE</th></tr></thead><tbody id="eval"></tbody></table></div>
+<p class="note">10% nilai diketahui disembunyikan acak, 30 ulangan. Baris tebal memiliki RMSE terkecil. MAPE mengabaikan nilai asli nol.</p>
+
+<details class="noprint"><summary>Tabel seluruh data mentah</summary><div class="scroll tall"><table><thead><tr><th>Hari</th><th>Muka air</th><th>Kelembapan</th><th>Hujan</th><th>Suhu</th></tr></thead><tbody id="all"></tbody></table></div></details>
+
+<h2>Metodologi dan keterbatasan</h2>
+<p>Sumber data adalah 192 pengamatan harian lahan gambut Sabangau yang dibagikan dosen dalam format CSV, berisi suhu, muka air tanah, kelembapan tanah, dan curah hujan. Data tidak diubah selain pengisian nilai kosong. Alurnya mengacu pada paket peatfr, yaitu imputasi, peramalan, lalu penilaian kerentanan, tetapi disederhanakan. Imputasi memakai interpolasi linier (dipakai dalam buletin) dan rata-rata bergerak sebagai pembanding. Proyeksi memakai regresi linier 7 titik, bukan ARIMA, LSTM, atau GRU. Klasifikasi risiko adalah aturan buatan sendiri, bukan PFVI. Ambang −0,4 m berasal dari PP No. 57 Tahun 2016, sedangkan ambang −0,7 m, kelembapan 40%, dan hujan 0,1 adalah asumsi yang belum divalidasi dengan kejadian kebakaran.</p>
+<p>Keterbatasan: data tidak memiliki tanggal kalender, sehingga minggu dihitung dari hari ke-1. Satuan curah hujan mengikuti berkas sumber. Interpolasi memakai data sesudah celah, sehingga tidak cocok untuk pemantauan seketika. Uji imputasi hanya menyembunyikan titik acak dan belum mewakili sensor yang putus lama. Satu dataset tidak mewakili seluruh kawasan. <strong>Aplikasi ini bukan alat peringatan resmi.</strong></p>
+<h3>Rujukan</h3>
+<ul>
+<li>Mahdiyasa dkk. (2025), Ecological Informatics, doi:10.1016/j.ecoinf.2025.103532</li>
+<li>Taufik dkk. (2022), Agricultural and Forest Meteorology</li>
+<li>Syam’ani (2025), Pemrosesan Citra Penginderaan Jauh Berbasis Python dan Google Earth Engine, Vol. 1, ULM Press, Bab III.D dan III.H</li>
+<li>Repositori github.com/mellygsln/peatfr (dipelajari, kode tidak disalin)</li>
+<li>PP No. 57 Tahun 2016</li>
+</ul>
+</main>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
